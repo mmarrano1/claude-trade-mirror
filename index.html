@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://ntfy.sh; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#111317">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SRM Finance">
+<meta name="ct-build" content="fb91b84f56"><!-- filled in by signal_lab/mirror.py: which version of the screens this page is -->
+<meta name="format-detection" content="telephone=no">
+<title>SRM Finance</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+/* SRM Finance on the phone (2.6): one Overview page and Settings (mirror/app.js draws them).
+   The whole look is in this page, so an older uploader can never leave it without its styles.
+   Graphite, one blue, flat panels, system fonts. Nothing glows or bounces; only the cursor blinks.
+   The variable names are the ones the shared screens (ct.js) expect: keep them. */
+:root{color-scheme:dark;
+  --bg:#111317;--panel:#171A1F;--raised:#1D2127;--ink:#E7E9EC;--ink2:#C3C8D0;--dim:#9098A4;--faint:#9098A4;--mark:#6B7480;
+  --glass:#171A1F;--glass2:#1D2127;--glass3:#272C34;
+  --line:#272C34;--line2:#3A414C;
+  --accent:#4F8CFF;--btn:#2F6BEA;--btn2:#2558C4;
+  --go:#35C28A;--stop:#F26D78;--warn:#E0A23A;--violet:#4F8CFF;--cyan:#4F8CFF;--amber:#E0A23A;
+  --gobg:rgba(53,194,138,.12);--stopbg:rgba(242,109,120,.12);--warnbg:rgba(224,162,58,.12);
+  --sans:-apple-system,"SF Pro Text",BlinkMacSystemFont,"Helvetica Neue",sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;--ease:cubic-bezier(.2,.8,.2,1);
+  --sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--sal:env(safe-area-inset-left);--sar:env(safe-area-inset-right)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/22px var(--sans);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;
+  -webkit-tap-highlight-color:transparent;overscroll-behavior-x:none}
+html{scroll-padding-top:calc(68px + var(--sat))}
+body{min-height:100vh;min-height:100dvh}
+[hidden]{display:none!important}
+h1,h2,h3,h5,p,dl,dd,ol,ul{margin:0;padding:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-appearance:none;appearance:none;touch-action:manipulation}
+a{color:var(--accent);text-decoration:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pos{color:var(--go)}.neg{color:var(--stop)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+@keyframes fin{from{opacity:0}}
+@keyframes pvBlink{0%,54%{opacity:1}55%,100%{opacity:0}}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@keyframes draw{from{stroke-dashoffset:1}}
+
+/* ---------- the one full-screen moment: big words and a bright blinking cursor ----------
+   Up while the page opens, while the owner asks for a newer copy and while newer screens load. It covers the
+   whole page (nothing under it can be tapped), the words change, and it lifts away onto a page already drawn. */
+.pv{position:fixed;inset:0;z-index:100;display:flex;align-items:center;background:#111317;color:#E7E9EC;opacity:0;transition:opacity .2s linear;
+  padding:calc(24px + var(--sat)) max(28px,var(--sar)) calc(24px + var(--sab)) max(28px,var(--sal));-webkit-user-select:none;user-select:none;cursor:default}
+.pv.in{opacity:1}
+.pv.out{opacity:0;transition:opacity .42s var(--ease)}
+.pv-mid{width:100%;max-width:560px;margin:0 auto;padding-bottom:8vh;transition:transform .42s var(--ease)}
+.pv.out .pv-mid{transform:translateY(-18px)}
+.pv-h{min-height:1.06em;font:600 clamp(38px,11.6vw,60px)/1.06 var(--sans);letter-spacing:-.035em;color:#F4F6F9}
+.pv-w{transition:opacity .12s linear}
+.pv-w.sw,.pv-line.sw{opacity:0}
+.pv-cur{display:inline-block;width:.46em;height:.8em;margin-left:.1em;vertical-align:-.04em;background:#4F8CFF;animation:pvBlink 1.06s steps(1,end) infinite}
+.pv-line{margin-top:20px;min-height:20px;font:400 14px/20px var(--mono);color:#9098A4;transition:opacity .12s linear}
+.pv-late{margin-top:28px;max-width:320px;font:400 13px/19px var(--sans);color:#9098A4;animation:fin .3s linear 9s backwards}
+/* just opened: a blink of plain graphite; the words only show if opening takes longer than that */
+.pv:focus{outline:none}
+.pv-out{margin-top:28px;animation:fin .2s linear both}  /* 2.6.2: a long wait offers the last copy instead of only "close the app" */
+.pv.boot{transition:none}
+.pv.boot .pv-h,.pv.boot .pv-line{animation:fin .2s linear .35s backwards}
+/* the small cursor after "Unlocking" and after a question that waits for its answer */
+.cur{display:inline-block;width:.5em;height:.9em;margin-left:.3em;vertical-align:-.1em;background:var(--accent);animation:pvBlink 1.06s steps(1,end) infinite}
+
+/* ---------- buttons: one blue one per page; every button shows a press ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line2);background:var(--raised);
+  font:500 15px/20px var(--sans);color:var(--ink);white-space:nowrap;transition:transform .12s var(--ease),background-color .12s var(--ease),border-color .12s var(--ease)}
+.btn:active{transform:scale(.97);background:var(--panel)}
+.btn.go{border-color:var(--btn);background:var(--btn);color:#fff}
+.btn.go:active{border-color:var(--btn2);background:var(--btn2)}
+.btn.small{position:relative;min-height:36px;padding:0 12px;font-size:14px}
+.btn[disabled]{opacity:.55}
+.btn[aria-busy=true]{opacity:.8}  /* 2.6.2: working, not unavailable: it stays readable */
+.ghost{height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line2);background:var(--raised);color:var(--ink);font:500 14px var(--sans)}
+
+/* ---------- the lock ---------- */
+.lock{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:calc(24px + var(--sat)) 20px calc(24px + var(--sab))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}  /* 2.8: the Markets standard's panel (radius 8, 16px in) */
+.lock-card{width:100%;max-width:360px;padding:28px 24px}
+.lock.enter .lock-card{animation:rise .2s var(--ease) both}
+.lock-card.bad{animation:shake .4s}
+.lock h1{margin:0 0 4px;font:600 24px/30px var(--sans);letter-spacing:-.01em}
+.lock-sub{margin:0 0 20px;color:var(--dim);font-size:14px;line-height:20px}
+.field{position:relative}
+.lock input[type=password],.lock input[type=text]{width:100%;height:50px;border-radius:8px;border:1px solid var(--line2);background:var(--bg);font:500 16px var(--mono);padding:0 66px 0 14px;color:var(--ink)}
+.lock input::placeholder{color:var(--dim);font-family:var(--sans);font-weight:400}
+.lock input:focus{outline:none;border-color:var(--accent)}
+.eye{position:absolute;right:3px;top:3px;height:44px;min-width:58px;background:none;border:0;border-radius:6px;color:var(--ink2);font:500 13px var(--sans)}
+.eye:active{background:var(--raised)}
+.remember{display:flex;align-items:center;gap:10px;min-height:44px;margin:6px 0 10px;font-size:14px;line-height:20px;color:var(--ink2)}
+.remember input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--btn)}
+#go{display:flex;align-items:center;justify-content:center;width:100%;height:48px;font:500 16px var(--sans);border-radius:8px;color:#fff;background:var(--btn);border:0;
+  transition:transform .12s var(--ease),background-color .12s var(--ease)}
+#go:active{transform:scale(.97);background:var(--btn2)}
+#go[disabled]{opacity:.8}
+#go .cur{background:#fff}
+.lock-msg{min-height:19px;margin:14px 0 2px;font-size:13px;line-height:19px;color:var(--stop)}
+.lock-msg.ok{color:var(--dim)}
+.lock-about{display:inline-flex;align-items:center;min-height:44px;padding:12px 0;font-size:14px;line-height:20px}  /* 2.6.2: a 44-point target */
+.lock-about:active{opacity:.7}
+
+/* ---------- the bar on top ---------- */
+.w-top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:var(--sat) max(6px,var(--sar)) 0 max(16px,var(--sal))}
+.w-row{display:flex;align-items:center;gap:4px;height:52px;max-width:560px;margin:0 auto}
+.w-brand{flex:1;min-width:0;font:600 17px/22px var(--sans);letter-spacing:-.01em;white-space:nowrap}
+.w-mark{position:relative;display:inline-block}
+.w-mark .hat{position:absolute;left:-5px;top:-9px;width:17px;height:14px;transform:rotate(-14deg);pointer-events:none}
+.lock .w-mark .hat{left:-6px;top:-10px;width:20px;height:16px}
+.w-ver{font:500 11px/16px var(--mono);letter-spacing:0;color:var(--dim);border:1px solid var(--line2);padding:0 5px;border-radius:4px;margin-left:6px;vertical-align:2px}
+.lock h1 .w-ver{margin-left:8px;vertical-align:6px}
+.w-fresh{flex:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:1px;min-height:44px;padding:0 8px;border:0;border-radius:8px;background:none;text-align:right;
+  transition:transform .12s var(--ease),background-color .12s var(--ease)}
+.w-fresh .mk{display:flex;align-items:center;gap:6px;font:500 12px/16px var(--sans);color:var(--ink2)}
+.w-fresh .mk i{flex:none;width:6px;height:6px;border-radius:50%;background:var(--mark)}
+.w-fresh .mk.open i{background:var(--go)}
+.w-fresh .ag{font:400 11px/14px var(--sans);color:var(--dim);font-variant-numeric:tabular-nums}
+.w-fresh.stale .ag{color:var(--warn)}
+.w-fresh{border:1px solid var(--line)}  /* 2.6 fix: it is a button (look for a newer copy), so it looks like one */
+#top-home{gap:2px}.w-fresh{padding:0 5px}.w-ver{margin-left:4px}  /* 2.6 fix: room for the border at 390 */
+.w-brand{overflow:hidden;padding:10px 0 0 6px;margin:-10px 0 0 -6px}
+/* 2.8: the wordmark never shrinks; the freshness pill gives way instead (its age cut with … if it must), and on a
+   narrow phone the version tag leaves the bar (it is in Settings → Version) and the pill says only the time */
+.w-brand{flex:none}
+.w-fresh{flex:0 1 auto;min-width:0;margin-left:auto}
+.w-fresh .mk,.w-fresh .ag{max-width:100%;white-space:nowrap}
+.w-fresh .ag{overflow:hidden;text-overflow:ellipsis}
+.w-fresh .ag-s{display:none}
+@media (max-width:414px){.w-fresh .ag-l{display:none}.w-fresh .ag-s{display:inline}}
+@media (max-width:384px){.w-brand{font-size:16px;letter-spacing:-.02em}.w-top .w-ver{display:none}.w-fresh{padding:0 6px}}
+.w-ib{flex:none;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:8px;background:none;color:var(--ink2);transition:transform .12s var(--ease),background-color .12s var(--ease)}
+.w-ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.w-fresh:active,.w-ib:active,.w-back:active{transform:scale(.97);background:var(--raised)}
+#top-set{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.w-back{justify-self:start;display:inline-flex;align-items:center;gap:1px;height:44px;margin-left:-12px;padding:0 12px 0 4px;border:0;border-radius:8px;background:none;color:var(--accent);
+  font:400 16px/22px var(--sans);transition:transform .12s var(--ease),background-color .12s var(--ease)}
+.w-back svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.w-title{font:600 17px/22px var(--sans);letter-spacing:-.01em;text-align:center}
+
+/* ---------- the page: blocks in one column ---------- */
+.w-view{max-width:592px;margin:0 auto;padding:16px max(16px,var(--sar)) calc(36px + var(--sab)) max(16px,var(--sal));display:flex;flex-direction:column;gap:24px}
+.w-view>*{min-width:0}
+.w-view.enter{animation:rise .2s var(--ease) both}
+#app.enter{animation:fin .32s var(--ease) both}
+/* a newer copy landed: what changed fades out and back in; nothing snaps */
+.w-view.sw,[data-b].sw{opacity:0;transition:opacity .12s linear}
+.w-view.fin,[data-b].fin{animation:fin .32s var(--ease) both}
+.hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
+.hd h2{font:600 14px/18px var(--sans);letter-spacing:-.005em;color:var(--ink)}  /* 2.8: a panel's title is bright; grey is for its sub-label */
+.hd span{font:400 12px/16px var(--sans);color:var(--dim);text-align:right}
+.w-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 2px 10px}
+.w-h h2{flex:none;font:600 17px/22px var(--sans);letter-spacing:-.01em}
+.w-h span{font:400 12px/16px var(--sans);color:var(--dim);text-align:right}
+.sub{font:400 13px/19px var(--sans);color:var(--dim)}
+
+/* 1. the account */
+.acct .lead{font:300 40px/46px var(--sans);letter-spacing:-.02em;font-variant-numeric:tabular-nums}  /* 2.8: the hero figure is light, like Markets' */
+.acct .day{margin-top:2px;font:500 15px/20px var(--sans);font-variant-numeric:tabular-nums;color:var(--ink2)}
+.acct .day.pos{color:var(--go)}.acct .day.neg{color:var(--stop)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font:400 12px/16px var(--sans);color:var(--dim)}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.leg i{flex:none;width:12px;height:2px;border-radius:1px;background:var(--accent)}
+.leg .sp500 i{background:var(--dim)}
+.leg b{font-weight:500;color:var(--ink2);font-variant-numeric:tabular-nums}
+.leg b.pos{color:var(--go)}.leg b.neg{color:var(--stop)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.pair dt{font:400 12px/16px var(--sans);color:var(--dim)}
+.pair dd{font:500 15px/20px var(--sans);font-variant-numeric:tabular-nums}
+.w .freshline{display:block;margin:12px 0 0;padding:0;border:0;background:none;font:400 12px/17px var(--sans);color:var(--dim)}
+.w .freshline>*{display:block;margin:0}
+.w .freshline .fl-p{font:inherit}
+.w .freshline.warn{padding:10px 12px;border-radius:8px;border:1px solid var(--warn);background:var(--raised);color:var(--ink)}
+.w .freshline.warn b{color:var(--warn);font-weight:500}
+/* a chart you can read with a finger: drag to read a day, pinch to zoom, double-tap to see it all */
+.wch{position:relative;margin-top:14px;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.wch svg{display:block;width:100%;overflow:visible}
+.wch .lt{font:500 11px var(--mono);paint-order:stroke;stroke:var(--panel);stroke-width:3px;stroke-linejoin:round}
+.wch .xh line{stroke:var(--dim);stroke-width:1;stroke-dasharray:2 3}
+.wch .xh circle{stroke:var(--panel);stroke-width:2}
+.wch .tip{position:absolute;bottom:calc(100% + 4px);z-index:3;pointer-events:none;padding:7px 10px;border-radius:6px;background:var(--raised);border:1px solid var(--line2);white-space:nowrap;line-height:17px}
+.wch .tip .d{font:400 11px/15px var(--sans);color:var(--dim)}
+.wch .tip b{font:600 15px/20px var(--sans);font-variant-numeric:tabular-nums}
+.wch .tip .s{font:400 12px/16px var(--sans);color:var(--ink2);font-variant-numeric:tabular-nums}
+.wch .zoom{display:flex;align-items:center;gap:12px;max-width:100%;margin-top:8px;min-height:36px;padding:0 12px;border-radius:6px;border:1px solid var(--line2);background:var(--raised);font:400 12px/16px var(--sans);color:var(--ink2)}
+.wch .zoom span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wch .zoom b{flex:none;font-weight:500;color:var(--accent)}
+.wch .zoom:active{background:var(--panel)}
+.wch path.draw{stroke-dasharray:1;stroke-dashoffset:0;animation:draw .6s var(--ease) backwards}
+
+/* 2.8: under the account chart, the period it shows; one line on where the holdings come from */
+.axis{display:flex;justify-content:space-between;margin-top:4px;font:400 11px/14px var(--sans);color:var(--faint);font-variant-numeric:tabular-nums}
+.chart-none{margin-top:12px}
+.fnote{margin-top:12px;font:400 12px/17px var(--sans);color:var(--dim)}
+.fnote.warn{padding:10px 12px;border-radius:8px;border:1px solid var(--warn);background:var(--raised);color:var(--ink2)}
+.fnote.warn b{color:var(--warn);font-weight:500}
+.src{font:400 12px/17px var(--sans);color:var(--faint)}
+/* 2.8: the Overview says when its numbers are old (the Mac missed a scan) or the phone is offline, with a way to look again */
+.note-strip{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 14px;border-radius:8px;border:1px solid rgba(224,162,58,.45);background:var(--warnbg)}
+.note-strip p{flex:1;min-width:0;font:400 13px/19px var(--sans);color:var(--ink)}
+.note-strip.old{border-color:var(--warn)}
+.note-strip .btn{flex:none}
+/* a copy with no account in it (an older Mac, or a part that broke): what happened and what's next */
+.card.note h2{font:600 15px/21px var(--sans);color:var(--ink)}
+.card.note p{margin-top:6px;font:400 14px/21px var(--sans);color:var(--ink2)}
+.card.note p.src{color:var(--faint);font-size:12px;line-height:17px}
+
+/* 2. needs you: the orders waiting for the owner's OK */
+.todo{display:flex;flex-direction:column;gap:10px}
+.todo+.todo{margin-top:10px}
+.todo .top{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+.todo h3{font:600 17px/22px var(--sans);letter-spacing:-.01em}
+.todo .when{font:400 12px/16px var(--sans);color:var(--dim)}
+.todo .why{font:400 15px/22px var(--sans);color:var(--ink2)}
+.todo .imp{font:400 13px/19px var(--sans);color:var(--dim);font-variant-numeric:tabular-nums}
+.todo .risk{font:400 13px/19px var(--sans);color:var(--ink2);padding:10px 12px;border-radius:8px;background:var(--raised)}
+.todo .risk b{display:block;font:500 12px/16px var(--sans);color:var(--warn);margin-bottom:2px}
+.w-place{width:100%;margin-top:2px}
+.calm{display:flex;flex-direction:column;gap:2px}
+.calm b{font:500 15px/22px var(--sans)}
+.calm span{font:400 13px/19px var(--sans);color:var(--dim)}
+details.fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;cursor:pointer;font:500 14px/20px var(--sans);color:var(--accent);border-radius:6px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary:active{opacity:.7}
+.chev{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s var(--ease)}
+details.fold[open]>summary .chev{transform:rotate(180deg)}
+details.fold.more{margin:-8px 0}
+details.fold.more>summary{justify-content:flex-start;gap:4px}
+details.fold.more>p{padding-bottom:10px;font:400 14px/21px var(--sans);color:var(--ink2)}
+details.fold.way{margin-top:10px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+details.fold.way>summary{color:var(--ink2)}
+.way ul{list-style:none;padding:0 0 14px;display:flex;flex-direction:column;gap:10px}
+.way li{display:flex;flex-direction:column}
+.way li b{font:500 14px/20px var(--sans)}
+.way li span{font:400 13px/18px var(--sans);color:var(--dim)}
+/* the order box (ct.js draws it, CT.place): the order written out and the steps in the owner's broker's words */
+.placebox:empty{display:none}
+.place{border-radius:8px;border:1px solid var(--line);background:var(--bg);overflow:hidden;animation:fin .2s var(--ease) both}
+.pl-top{display:flex;flex-direction:column;gap:10px;padding:12px;border-bottom:1px solid var(--line)}
+.pl-top>b{font:500 13px/18px var(--sans);color:var(--ink)}
+.pl-top.pl-one{flex-direction:row;align-items:center;gap:10px}
+.pl-one .pl-bkn{color:var(--ink);font-size:14px}
+.pl-chg{min-height:44px;margin-left:auto;padding:0 14px;border:1px solid var(--line2);border-radius:8px;background:none;color:var(--ink);font:500 14px var(--sans)}
+.pl-pick{display:flex;gap:8px;flex-wrap:wrap}
+.pl-pick button{height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line2);background:none;color:var(--ink2);font:500 14px var(--sans);transition:transform .12s var(--ease)}
+.pl-pick button:active{transform:scale(.97)}
+.pl-pick button.on{background:var(--btn);border-color:var(--btn);color:#fff}
+.pl-order{padding:12px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;border-bottom:1px solid var(--line)}
+.pl-order small,.pl-fold span{font:500 12px/16px var(--sans);color:var(--dim)}
+.pl-leg{align-self:stretch;display:flex;flex-direction:column;gap:3px;padding:11px 12px;border-radius:6px;background:var(--panel);border:1px solid var(--line);font-family:var(--mono)}
+.pl-leg .h{font-size:14px;line-height:20px;font-weight:600;color:var(--ink)}
+.pl-leg .t{font-size:13px;line-height:18px;color:var(--ink2)}
+.pl-leg .x{font:400 12px/18px var(--sans);color:var(--dim);margin-top:4px}
+.pl-leg.then{border-style:dashed}
+.pl-fine{margin:0;font:400 12px/18px var(--sans);color:var(--dim)}
+.pl-how{padding:2px 12px 12px;min-width:0}
+.pl-fold{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:0;border:0;background:none;text-align:left}
+.pl-fold:active{opacity:.7}
+.pl-fold i{font:500 14px var(--sans);font-style:normal;color:var(--accent)}
+.pl-steps h5{margin:10px 0 0;font:600 14px/20px var(--sans);color:var(--ink)}
+.pl-steps ol{margin:8px 0 0;padding:0;list-style:none;counter-reset:p;display:flex;flex-direction:column;gap:10px}
+.pl-steps li{counter-increment:p;display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;font:400 14px/20px var(--sans);color:var(--ink2)}
+.pl-steps li::before{content:counter(p);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:500 11px var(--mono);background:var(--raised);color:var(--ink)}
+.pl-steps li b{color:var(--ink);font-weight:600}
+.pl-steps li b.v{font:600 13px var(--mono);padding:1px 6px;border-radius:4px;background:var(--gobg);color:var(--go);white-space:nowrap}
+.pl-steps li b.cv{position:relative;cursor:copy;border:1px solid transparent}
+.pl-steps .pl-fine{margin-top:12px}
+.pl-money{color:var(--ink2)}.pl-money b{color:var(--ink);font-weight:600}.pl-money.over,.pl-money.over b{color:var(--warn)}
+.pl-end{padding:12px;border-top:1px solid var(--line);background:var(--panel)}
+
+/* 3. is it paying for itself? */
+.pay .say{font:600 17px/23px var(--sans);letter-spacing:-.01em}
+.pay .ck{margin-top:12px}
+.pay .sub{margin-top:8px}
+.pay .sub b{font-weight:500}
+.pay .vs{margin-top:4px;color:var(--faint)}
+.pay .yr{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:2px;color:var(--dim)}
+.pay .yr span{font-size:12px;color:var(--faint)}
+.pay .yr b{font:500 14px/20px var(--sans);color:var(--ink)}
+.pay .yr b.pos{color:var(--go)}.pay .yr b.neg{color:var(--stop)}
+.pbar{height:8px;margin-top:12px;border-radius:4px;background:var(--raised);overflow:hidden}
+.pbar i{display:block;height:100%;border-radius:4px;background:var(--accent)}
+
+/* 4. what you own: a short list; a tap unfolds the row in place */
+.card.rows,.card.srows,.card.sched{padding:0;overflow:hidden}
+.hrow+.hrow{border-top:1px solid var(--line)}
+.hbtn{display:grid;grid-template-columns:minmax(0,1fr) auto auto 18px;align-items:center;gap:10px;width:100%;min-height:62px;padding:10px 12px 10px 16px;border:0;background:none;text-align:left;
+  transition:background-color .12s var(--ease)}
+button.hbtn:active{background:var(--raised)}
+.hbtn .l,.hbtn .r{display:flex;flex-direction:column;min-width:0}
+.hbtn .l .hcall{margin:0 0 0 6px;padding:0 5px;font-size:11px;line-height:16px;vertical-align:1px}  /* 2.6 fix: the Firm's call shows on a row that needs a look */
+.hbtn .r{align-items:flex-end;text-align:right}
+.hbtn b{font:600 15px/20px var(--sans);font-variant-numeric:tabular-nums}
+.hbtn small{max-width:100%;font:400 12px/16px var(--sans);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbtn .r small{display:flex;gap:8px;font-variant-numeric:tabular-nums}
+.hbtn .chev{color:var(--mark)}
+.hrow.open .hbtn .chev{transform:rotate(180deg)}
+.hrow.cash .hbtn{padding-right:40px;grid-template-columns:minmax(0,1fr) auto}
+/* 2.8: each holding's last three months as a small line, and inside the row the price between its stop and target */
+.spk{display:block;width:56px;height:20px}
+.hrow:not(.cash) .hbtn .r{min-width:152px}  /* one width for the figures, so the small lines sit in one column down the list */
+.spk svg{display:block}
+@media (max-width:340px){.spk{display:none}.hbtn{grid-template-columns:minmax(0,1fr) auto 18px}.hrow:not(.cash) .hbtn .r{min-width:0}}
+.rng{margin-top:12px}
+.rt{position:relative;height:4px;margin:6px 0 0;border-radius:2px;background:var(--glass3)}
+.rt i{position:absolute;top:50%;transform:translate(-50%,-50%)}
+.rt .rb{width:1px;height:10px;background:var(--mark)}
+.rt .rn{width:2px;height:12px;border-radius:1px;background:var(--ink)}
+.rl{display:flex;justify-content:space-between;gap:12px;margin-top:6px;font:400 11px/14px var(--sans);color:var(--faint);font-variant-numeric:tabular-nums}
+.hmore{display:grid;grid-template-rows:0fr;transition:grid-template-rows .2s var(--ease)}
+.hmore>div{min-height:0;overflow:hidden}
+.hrow.open .hmore{grid-template-rows:1fr}
+.hmore .in{padding:0 16px 14px;visibility:hidden;transition:visibility 0s linear .2s}
+.hrow.open .hmore .in{visibility:visible;transition-delay:0s}
+.call{font:400 14px/21px var(--sans);color:var(--ink2)}
+.tag{display:inline-block;margin-right:8px;padding:0 7px;border-radius:4px;border:1px solid var(--line2);font:500 12px/18px var(--sans);color:var(--ink2);vertical-align:1px}
+.t-ok{color:var(--go);border-color:rgba(53,194,138,.45)}
+.t-watch{color:var(--warn);border-color:rgba(224,162,58,.45)}
+.t-act{color:var(--stop);border-color:rgba(242,109,120,.45)}
+.nx{margin-top:8px;font:400 13px/19px var(--sans);color:var(--dim)}
+.nx b{display:block;font-weight:500;color:var(--ink2)}
+.pend{margin-top:8px;font:400 13px/19px var(--sans);color:var(--warn)}
+.facts{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font:400 12px/18px var(--sans);color:var(--dim);font-variant-numeric:tabular-nums}
+
+/* 5. the Firm in a few lines   6. coming up */
+.firm .gist{font:400 15px/22px var(--sans)}
+.firm .gh{margin-top:2px;font:600 15px/21px var(--sans);color:var(--ink)}  /* 2.6 fix: the gist leads with its first sentence */
+.firm .gh+.gist{margin-top:6px;font-size:14px;line-height:21px;color:var(--ink2)}
+.firm .sub{margin-top:8px}
+.firm .next.warn{display:flex;gap:8px;color:var(--ink2)}
+.firm .next.warn i{flex:none;width:7px;height:7px;margin-top:6px;border-radius:50%;background:var(--warn)}
+.sched{list-style:none}
+.sched li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;padding:12px 16px}
+.sched li+li{border-top:1px solid var(--line)}
+.sched li.same{border-top:0;padding-top:0}
+.sched time{font:400 13px/20px var(--sans);color:var(--dim);font-variant-numeric:tabular-nums}
+.sched b{display:block;font:500 14px/20px var(--sans)}
+.sched span{display:block;font:400 12px/16px var(--sans);color:var(--dim)}
+
+/* 7. ask the Firm */
+.askc label.hd{cursor:text}
+.askrow{display:flex;gap:8px;align-items:flex-end}
+.askrow textarea{flex:1;min-width:0;height:44px;min-height:44px;max-height:132px;resize:none;padding:10px 12px;border-radius:8px;border:1px solid var(--line2);background:var(--bg);font:400 16px/22px var(--sans);color:var(--ink)}
+.askrow textarea::placeholder{color:var(--dim)}
+.askrow textarea:focus{outline:none;border-color:var(--accent)}
+.askrow .btn{flex:none;min-width:64px}
+.askc>.sub{margin-top:10px}
+.askc.off textarea{opacity:.6}
+.askc.off .btn[disabled]{opacity:.45}
+.ans:empty{display:none}
+.ans{display:flex;flex-direction:column;gap:12px;margin-top:-12px}
+.ans>*+*{padding-top:12px;border-top:1px solid var(--line)}
+.waitq b,.qa>b{display:block;font:500 15px/21px var(--sans)}
+.waitq span{display:block;margin-top:2px;font:400 13px/19px var(--sans);color:var(--dim)}
+.qa p{margin-top:6px;font:400 14px/21px var(--sans);color:var(--ink2)}
+.qa .do{color:var(--ink);font-weight:500}
+.qa small{display:block;margin-top:6px;font:400 12px/16px var(--sans);color:var(--dim)}
+details.fold.qa{padding-top:0}
+details.fold.qa>summary{color:var(--ink2);font-weight:400}
+details.fold.qa>summary span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+details.fold.qa>p:first-of-type{margin-top:0}
+details.fold.qa>small{padding-bottom:4px}
+.w-foot{padding:0 12px;font:400 12px/18px var(--sans);color:var(--dim);text-align:center}
+.w-foot b{font-weight:500;color:var(--ink2)}
+
+/* ---------- Settings: every row shows how things really are ---------- */
+.srow{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:14px 16px;border:0;background:none;text-align:left;color:inherit}
+.srow+.srow{border-top:1px solid var(--line)}
+.st{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.st b{font:500 15px/20px var(--sans)}
+.st small{font:400 13px/18px var(--sans);color:var(--dim)}
+.sv{flex:none;max-width:58%;display:inline-flex;align-items:flex-start;gap:7px;font:400 14px/20px var(--sans);color:var(--ink2);text-align:right;text-wrap:balance;font-variant-numeric:tabular-nums}
+.sv i{flex:none;width:7px;height:7px;margin-top:7px;border-radius:50%;background:var(--mark)}
+.sv.ok i{background:var(--go)}
+.sv.warn{color:var(--warn)}.sv.warn i{background:var(--warn)}
+.sv.bad{color:var(--stop)}.sv.bad i{background:var(--stop)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.use{margin-top:10px}
+.ubar{height:6px;border-radius:3px;background:var(--raised);overflow:hidden}
+.ubar i{display:block;height:100%;border-radius:3px;background:var(--accent)}
+.ubar i.full{background:var(--warn)}
+.use small{display:block;margin-top:5px;font-size:12px;line-height:16px}
+.st .hold{margin-top:8px;font:400 13px/19px var(--sans);color:var(--ink2)}
+.srow.link{align-items:center;color:var(--ink);transition:background-color .12s var(--ease)}
+.srow.link:active{background:var(--raised)}
+.srow.link .chev{color:var(--mark)}
+
+/* ---------- the sign-in warning (ct.js draws it) in this page's look ---------- */
+.w .sgn{margin:0;padding:14px 16px;border-radius:8px;border:1px solid var(--warn);background:var(--panel);align-items:flex-start;gap:12px}
+.w .sgn.sgn-soon{border-color:var(--line2);background:var(--panel)}
+.w .sgn,.w .sgn.sgn-soon{border-width:1px}
+.w .sgn-ic,.w .sgn-soon .sgn-ic{width:32px;height:32px;border-radius:8px;background:var(--warnbg);color:var(--warn)}
+.w .sgn-ic svg{width:18px;height:18px}
+.w .sgn-t b,.w .sgn-soon .sgn-t b{font:600 15px/20px var(--sans);letter-spacing:0;color:var(--ink)}
+.w .sgn-t p{font:400 13px/19px var(--sans);color:var(--ink2)}
+.w .sgn-t p b,.w .sgn-soon .sgn-t p b{font:500 13px/19px var(--sans)}
+
+/* ---------- a short note at the bottom ---------- */
+.w-toast,.toast{position:fixed;left:50%;bottom:calc(20px + var(--sab));z-index:90;width:max-content;max-width:calc(100% - 32px);padding:11px 16px;border-radius:8px;background:var(--raised);border:1px solid var(--line2);
+  font:400 14px/20px var(--sans);color:var(--ink);text-align:center;pointer-events:none}
+.w-toast{opacity:0;transform:translate(-50%,8px);transition:opacity .2s var(--ease),transform .2s var(--ease)}
+.w-toast.on{opacity:1;transform:translate(-50%,0)}
+.w-toast:empty{visibility:hidden}
+.toast{transform:translateX(-50%);animation:fin .2s var(--ease) both}
+
+/* fingers: every target is at least 44 points tall */
+@media (pointer:coarse){
+  .btn.small::before{content:'';position:absolute;inset:-4px 0}
+  .pl-steps li b.cv::before{content:'';position:absolute;inset:-12px -4px}
+  .pl-steps ol{gap:14px}
+  .wch .zoom{min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .pv .pv-late{animation:fin 1ms linear 9s backwards!important}
+}
+</style>
+</head>
+<body>
+<div id="pv" class="pv in boot" role="status" aria-live="polite" tabindex="-1">
+  <div class="pv-mid">
+    <p class="pv-h"><span class="pv-w" id="pv-w">Opening</span><i class="pv-cur" aria-hidden="true"></i></p>
+    <p class="pv-line" id="pv-line"></p>
+    <p class="pv-late">Still opening. Check the connection, then close the app and open it again.</p>
+    <button type="button" class="btn pv-out" id="pv-out" data-act="pv-out" hidden>Show the last copy</button>
+  </div>
+</div>
+<div id="lock" class="lock" hidden>
+  <form id="lock-form" class="card lock-card" autocomplete="off" novalidate>
+    <h1><span class="w-mark">SRM Finance<span id="lock-hat"></span></span></h1>
+    <p class="lock-sub">A private mirror · read-only</p>
+    <label for="code" class="sr">Code</label>
+    <div class="field">
+      <input id="code" name="code" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="current-password" placeholder="Enter the code" enterkeyhint="go">
+      <button type="button" class="eye" id="eye" aria-label="Show the code">Show</button>
+    </div>
+    <label class="remember"><input type="checkbox" id="remember" checked> Remember on this device</label>
+    <button type="submit" class="go" id="go">Unlock</button>
+    <p id="lock-msg" class="lock-msg" role="status" aria-live="polite"></p>
+    <a href="about.html" class="lock-about">What is this?</a>
+  </form>
+</div>
+<div id="app" hidden></div>
+<div class="w-toast" id="wtoast" role="status" aria-live="polite"></div>
+<script src="ct.js?v=3b38f39f47"></script>
+<script src="app.js?v=5d6ce2b817"></script>
+</body>
+</html>
